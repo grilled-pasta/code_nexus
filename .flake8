@@ -1,0 +1,2 @@
+[flake8]
+exclude= lab_env,__pycache__,.mypy_cache
