@@ -7,7 +7,7 @@
 #    By: alkonsta <alkonsta@student.codam.nl>         +#+                     #
 #                                                    +#+                      #
 #    Created: 2026/12/18 03:34:25 by alkonsta      #+#    #+#                 #
-#    Updated: 2026/12/19 03:55:57 by alkonsta      ########   odam.nl         #
+#    Updated: 2026/12/19 21:44:04 by alkonsta      ########   odam.nl         #
 #                                                                             #
 # *************************************************************************** #
 
@@ -18,7 +18,6 @@ from typing import Any
 
 
 class DataProcessor(ABC):
-    _data_type: str
 
     def __init__(self) -> None:
         self._data: list[str] = []
@@ -29,6 +28,10 @@ class DataProcessor(ABC):
 
     @abstractmethod
     def ingest(self, data: Any) -> None: ...
+
+    @property
+    @abstractmethod
+    def _data_type(self) -> str: ...
 
     def output(self) -> tuple[int, str]:
         item = self._data.pop(0)
@@ -50,7 +53,6 @@ class DataProcessor(ABC):
 
 
 class NumericProcessor(DataProcessor):
-    _data_type: str = "numeric"
 
     def validate(self, data: Any) -> bool:
         if isinstance(data, (int, float)) and not isinstance(data, bool):
@@ -62,9 +64,12 @@ class NumericProcessor(DataProcessor):
     def ingest(self, data: int | float | list[int | float]) -> None:
         self._store(data)
 
+    @property
+    def _data_type(self) -> str:
+        return "numeric"
+
 
 class TextProcessor(DataProcessor):
-    _data_type: str = "text"
 
     def validate(self, data: Any) -> bool:
         if isinstance(data, str):
@@ -76,9 +81,12 @@ class TextProcessor(DataProcessor):
     def ingest(self, data: str) -> None:
         self._store(data)
 
+    @property
+    def _data_type(self) -> str:
+        return "text"
+
 
 class LogProcessor(DataProcessor):
-    _data_type: str = "log"
 
     def validate(self, data: Any) -> bool:
         if isinstance(data, dict):
@@ -89,6 +97,10 @@ class LogProcessor(DataProcessor):
 
     def ingest(self, data: str) -> None:
         self._store(data)
+
+    @property
+    def _data_type(self) -> str:
+        return "log"
 
     @staticmethod
     def _is_valid_dict_entry(entry: Any) -> bool:
