@@ -11,10 +11,10 @@
 #                                                                             #
 # *************************************************************************** #
 
-#  pyright: basic
+# pyright: reportExplicitAny=false
 
 from abc import ABC, abstractmethod
-from typing import Any
+from typing import Any, TypeGuard
 
 
 class DataProcessor(ABC):
@@ -42,24 +42,27 @@ class DataProcessor(ABC):
     def _item_to_str(item: Any) -> str:
         return str(item)
 
+    @staticmethod
+    def _to_list(data: Any) -> list[Any]:
+        return data if DataProcessor._is_list(data) else [data]
+
+    @staticmethod
+    def _is_list(data: Any) -> TypeGuard[list[Any]]:
+        return isinstance(data, list)
+
     def _store(self, data: Any) -> None:
         if not self.validate(data):
             raise ValueError(f"Improper {self._data_type} data")
-        items: list[Any] = data if isinstance(data, list) else [data]
-        self._data.extend(self._item_to_str(item) for item in items)
-
-    def _validate_list(self, data: list[Any]) -> bool:
-        return all(self.validate(item) for item in data)
+        self._data.extend(self._item_to_str(item) for item in
+                          self._to_list(data))
 
 
 class NumericProcessor(DataProcessor):
 
     def validate(self, data: Any) -> bool:
-        if isinstance(data, (int, float)) and not isinstance(data, bool):
-            return True
-        if isinstance(data, list):
-            return self._validate_list(data)
-        return False
+        return all((isinstance(item, (int, float))
+                    and not isinstance(item, bool))
+                   for item in self._to_list(data))
 
     def ingest(self, data: int | float | list[int | float]) -> None:
         self._store(data)
@@ -72,13 +75,9 @@ class NumericProcessor(DataProcessor):
 class TextProcessor(DataProcessor):
 
     def validate(self, data: Any) -> bool:
-        if isinstance(data, str):
-            return True
-        if isinstance(data, list):
-            return self._validate_list(data)
-        return False
+        return all(isinstance(item, str) for item in self._to_list(data))
 
-    def ingest(self, data: str) -> None:
+    def ingest(self, data: str | list[str]) -> None:
         self._store(data)
 
     @property
@@ -89,13 +88,9 @@ class TextProcessor(DataProcessor):
 class LogProcessor(DataProcessor):
 
     def validate(self, data: Any) -> bool:
-        if isinstance(data, dict):
-            return self._is_valid_dict_entry(data)
-        if isinstance(data, list):
-            return self._validate_list(data)
-        return False
+        return all(self._is_valid_entry(item) for item in self._to_list(data))
 
-    def ingest(self, data: str) -> None:
+    def ingest(self, data: dict[str, str] | list[dict[str, str]]) -> None:
         self._store(data)
 
     @property
@@ -103,18 +98,18 @@ class LogProcessor(DataProcessor):
         return "log"
 
     @staticmethod
-    def _is_valid_dict_entry(entry: Any) -> bool:
-        if isinstance(entry, dict):
-            items: dict[Any, Any] = entry
-            return all(
-                    isinstance(k, str) and isinstance(v, str)
-                    for k, v in items.items()
-                    )
-        return False
+    def _is_valid_entry(data: Any) -> TypeGuard[dict[str, str]]:
+        return (LogProcessor._is_dict(data) and all(
+            isinstance(k, str) and isinstance(v, str)
+            for k, v in data.items()))
+
+    @staticmethod
+    def _is_dict(data: Any) -> TypeGuard[dict[Any, Any]]:
+        return isinstance(data, dict)
 
     @staticmethod
     def _item_to_str(item: dict[str, str]) -> str:
-        return f"{": ".join(item.values())}"
+        return ": ".join(item.values())
 
 
 def proc_test(proc: DataProcessor, validate: list[Any], data: list[Any],
@@ -151,8 +146,7 @@ def main() -> None:
             [42, 'Hello'],
             ['foo', 1, 2, 3, 4, 5],
             'Numeric value {rank}: {item}',
-            3
-         )
+            3)
 
     print("\nTesting Text Processor...")
     proc_test(
@@ -160,8 +154,7 @@ def main() -> None:
             [42],
             ['Hello', 'Nexus', 'World'],
             'Text value {rank}: {item}',
-            1
-         )
+            1)
 
     print("\nTesting Log Processor...")
     proc_test(
@@ -172,8 +165,7 @@ def main() -> None:
                 {'log_level': 'ERROR', 'log_message': 'Unauthorized access!!'},
             ],
             'Log entry {rank}: {item}',
-            2
-         )
+            2)
 
 
 if __name__ == "__main__":
