@@ -128,7 +128,8 @@ class DataStream:
         if any(type(proc) is type(p) for p in self._procs):
             print((f"DataStream error - {proc.__class__.__name__}"
                   " already registered"))
-        self._procs.append(proc)
+        else:
+            self._procs.append(proc)
 
     def process_stream(self, stream: list[Any]) -> None:
         for element in stream:
@@ -157,8 +158,9 @@ class DataStream:
 
 def main() -> None:
     print(("=== Code Nexus - Data Stream ==="
-           "\n\nInitializing Data Streams..."))
-    procs = [NumericProcessor(), TextProcessor(), LogProcessor()]
+           "\n\nInitializing Data Stream..."))
+    procs = [NumericProcessor(), TextProcessor(), LogProcessor(),
+             NumericProcessor()]
     pipeline = DataStream()
     pipeline.print_processors_stats()
 
@@ -173,7 +175,7 @@ def main() -> None:
             42,
             ['Hi', 'five']
             ]
-    print("\nSend first batch on data stream:", data)
+    print("\nSend first batch of data stream:", data)
     pipeline.process_stream(data)
     pipeline.print_processors_stats()
 
