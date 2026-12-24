@@ -200,7 +200,7 @@ class JSONExportPlugin:
 
 def main() -> None:
     print(("=== Code Nexus - Data Pipeline ==="
-           "\n\nInitialize Data Stream ...\n"))
+           "\n\nInitialize Data Stream...\n"))
     data_stream = DataStream()
     data_stream.print_processors_stats()
     print("\nRegistering Processors")
@@ -214,7 +214,7 @@ def main() -> None:
               'log_message': 'Telnet access! Use ssh instead'},
              {'log_level': 'INFO', 'log_message': 'User wil is connected'}],
             42,
-            ['Hi', 'say "hi", ok', 'five']
+            ['Hi', 'five']
             ]
     print(f"\nSend first batch of data on stream: {data1}\n")
     data_stream.process_stream(data1)
@@ -227,7 +227,6 @@ def main() -> None:
     data2 = [
             21,
             ["I love AI",
-             'say "hi"',
              "LLMs are wonderful",
              "Stay healthy"],
             [{'log_level': 'ERROR', 'log_message': '500 server crash'},
@@ -236,9 +235,10 @@ def main() -> None:
             [32, 42, 64, 84, 128, 168],
             'World hello'
             ]
-    print("\nSend 5 processed data from each processor to a JSON plugin:")
     print(f"\nSend another batch of data: {data2}\n")
     data_stream.process_stream(data2)
+    data_stream.print_processors_stats()
+    print("\nSend 5 processed data from each processor to a JSON plugin:")
     json_plugin = JSONExportPlugin()
     data_stream.output_pipeline(5, json_plugin)
     print()
