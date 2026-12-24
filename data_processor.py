@@ -122,7 +122,8 @@ def proc_test(proc: DataProcessor, validate: list[Any], data: list[Any],
             proc.ingest(arg)
         except ValueError as e:
             print((
-                f"\tTest invalid ingestion of {type(arg).__name__}"
+                f"\tTest invalid ingestion of "
+                f"{"string" if type(arg) is str else type(arg).__name__}"
                 f" {arg!r} without prior validation:"
                 f"\n\tGot exception: {e}"
                 ))

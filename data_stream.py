@@ -158,9 +158,8 @@ class DataStream:
 
 def main() -> None:
     print(("=== Code Nexus - Data Stream ==="
-           "\n\nInitializing Data Stream..."))
-    procs = [NumericProcessor(), TextProcessor(), LogProcessor(),
-             NumericProcessor()]
+           "\n\nInitialize Data Stream..."))
+    procs = [NumericProcessor(), TextProcessor(), LogProcessor()]
     pipeline = DataStream()
     pipeline.print_processors_stats()
 
@@ -175,7 +174,7 @@ def main() -> None:
             42,
             ['Hi', 'five']
             ]
-    print("\nSend first batch of data stream:", data)
+    print("\nSend first batch of data on stream:", data)
     pipeline.process_stream(data)
     pipeline.print_processors_stats()
 
