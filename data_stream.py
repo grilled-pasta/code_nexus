@@ -150,7 +150,7 @@ class DataStream:
         if not self._procs:
             print("No processor found, no data")
         for element in self._procs:
-            print((f"{element.__class__.__name__}: "
+            print((f"{element.data_type.capitalize()} Processor: "
                    f"total {element.total_processed} items processed, "
                    f"remaining {len(element)} on processor"))
 
