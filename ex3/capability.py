@@ -6,7 +6,7 @@
 #    By: alkonsta <alkonsta@student.codam.nl>      +#+  +:+       +#+         #
 #                                                +#+#+#+#+#+   +#+            #
 #    Created: 2026/12/24 02:31:36 by alkonsta         #+#    #+#              #
-#    Updated: 2026/12/24 03:29:39 by alkonsta        ###   ########.nl        #
+#    Updated: 2026/12/24 06:11:23 by alkonsta        ###   ########.nl        #
 #                                                                             #
 # *************************************************************************** #
 
@@ -39,7 +39,7 @@ class Shiftling(Creature, TransformCapability):
 
     def transform(self) -> None:
         super().transform()
-        print(f"{self._name} shift into a sharper form!")
+        print(f"{self._name} shifts into a sharper form!")
 
     def revert(self) -> None:
         super().revert()

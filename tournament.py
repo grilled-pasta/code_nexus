@@ -6,7 +6,7 @@
 #    By: alkonsta <alkonsta@student.codam.nl>      +#+  +:+       +#+         #
 #                                                +#+#+#+#+#+   +#+            #
 #    Created: 2026/12/24 04:38:40 by alkonsta         #+#    #+#              #
-#    Updated: 2026/12/24 05:19:46 by alkonsta        ###   ########.nl        #
+#    Updated: 2026/12/24 06:12:12 by alkonsta        ###   ########.nl        #
 #                                                                             #
 # *************************************************************************** #
 
@@ -17,7 +17,7 @@ from ex4 import AggressiveStrategy, BattleStrategy, NormalStrategy, \
 
 def battle(opponents: list[tuple[CreatureFactory, BattleStrategy]]) -> None:
     print("*** Tournament ***")
-    print(f"{len(opponents)} oponents involved\n")
+    print(f"{len(opponents)} opponents involved\n")
     for i, (f1, s1) in enumerate(opponents):
         for f2, s2 in opponents[i + 1:]:
             print("* Battle *")
@@ -40,7 +40,7 @@ def main() -> None:
 
     print("Tournament 0 (basic)")
     print(" [ (Flameling+Normal), (Shiftling+Aggressive) ]")
-    tournament0 = [
+    tournament0: list[tuple[CreatureFactory, BattleStrategy]] = [
             (flame_factory, normal_strategy),
             (transform_factory, aggressive_strategy)
             ]
